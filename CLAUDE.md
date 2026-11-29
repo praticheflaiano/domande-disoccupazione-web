@@ -1,6 +1,6 @@
 # Portale domandedisoccupazione.it
 
-Dal 25/11/2026 le guide e gli strumenti si stanno spostando su praticheflaiano.it (repo praticheflaiano/Varie): qui restano le pagine non ancora trasferite, i rimandi 308 in `vercel.json` e la funzione `api/analyze-document` (usata anche dal calcolo NASpI di praticheflaiano.it).
+Dal 25/11/2026 le guide e gli strumenti si stanno spostando su praticheflaiano.it (repo praticheflaiano/Varie): qui restano le pagine non ancora trasferite, i rimandi 308 in `vercel.json` e due funzioni usate da praticheflaiano.it, che qui hanno la chiave OpenRouter: `api/analyze-document` (lettura dei documenti del calcolo NASpI) e `api/trova-invalidita` (chat del calcolo della percentuale di invalidità, dal 29/11/2026; legge l'elenco delle voci da `https://praticheflaiano.it/data/invalidita-voci.json` e non registra il testo delle conversazioni). Da praticheflaiano.it si chiamano con i rimandi `/api/naspi/analyze-document` e `/api/invalidita/trova` del `vercel.json` di produzione (repo Varie, `vault/riferimenti/vercel-produzione/`).
 
 ## Prima di unire una modifica
 La CI (`.github/workflows/ci.yml`) esegue quattro controlli. Vanno eseguiti tutti in locale prima del push, e la PR si unisce solo con la CI verde:
