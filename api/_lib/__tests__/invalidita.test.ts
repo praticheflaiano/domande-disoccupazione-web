@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { validaEntrata, filtraRisposta, costruisciMessaggi, togliPercentuali, leggiJson, elencoValido, CORTESIA, MAX_VOCI, type VoceElenco } from '../invalidita';
+import { validaEntrata, filtraRisposta, costruisciMessaggi, togliPercentuali, leggiJson, elencoValido, CORTESIA, MAX_VOCI, ISTRUZIONI, type VoceElenco } from '../invalidita';
 
 const voce = (c: string, s = `nome ${c}`): VoceElenco => ({ c, t: `TESTO ${c}`, s, g: 0, gruppo: 'Apparato cardiocircolatorio', parole: ['infarto'] });
 const ELENCO = Array.from({ length: 120 }, (_, i) => voce(String(6000 + i)));
@@ -57,6 +57,9 @@ describe('invalidita — messaggi e utilità', () => {
         expect(m[0].content).toContain('6000 | nome 6000 | TESTO 6000');
         expect(m.slice(1).map((x) => x.role)).toEqual(['user', 'assistant', 'user']);
         expect(m[1].content).toBe('<messaggio>infarto</messaggio>');
+    });
+    it('le istruzioni indicano le voci generali dei tumori', () => {
+        expect(ISTRUZIONI).toContain('9322, 9323 e 9325');
     });
     it('togliPercentuali lascia le frasi senza numeri percentuali', () => {
         expect(togliPercentuali('Prima frase. Seconda 10%. Terza.')).toBe('Prima frase. Terza.');
