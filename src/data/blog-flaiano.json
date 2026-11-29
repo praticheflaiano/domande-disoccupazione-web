@@ -1,16 +1,16 @@
 [
     {
-        "title": "In malattia l'ultimo giorno di lavoro: continuare la malattia o chiedere la NASpI? Il certificato di capacità lavorativa",
-        "url": "https://praticheflaiano.it/blog/naspi-malattia-fine-rapporto-lavoro",
-        "date": "2026-11-28",
-        "summary": "In malattia quando finisce il lavoro? Quando continua la malattia INPS, quando parte la NASpI e il certificato che serve. Patronato a Roma, NASpI gratis.",
-        "category": "NASpI e Disoccupazione"
-    },
-    {
         "title": "Malattia durante la NASpI: quando si sospende, la regola dei 60 giorni e quando riprende",
         "url": "https://praticheflaiano.it/blog/malattia-durante-naspi-sospensione-60-giorni",
         "date": "2026-11-28",
         "summary": "Malattia durante la NASpI: entro 60 giorni dalla fine del lavoro la NASpI si sospende e poi riprende, senza perdere giorni. Ti aiutiamo a Roma.",
+        "category": "NASpI e Disoccupazione"
+    },
+    {
+        "title": "In malattia l'ultimo giorno di lavoro: continuare la malattia o chiedere la NASpI? Il certificato di capacità lavorativa",
+        "url": "https://praticheflaiano.it/blog/naspi-malattia-fine-rapporto-lavoro",
+        "date": "2026-11-28",
+        "summary": "In malattia quando finisce il lavoro? Quando continua la malattia INPS, quando parte la NASpI e il certificato che serve. Patronato a Roma, NASpI gratis.",
         "category": "NASpI e Disoccupazione"
     },
     {
@@ -63,13 +63,6 @@
         "category": "NASpI e Disoccupazione"
     },
     {
-        "title": "EBIT Lazio 2026: rimborsi per libri, tasse universitarie, trasporti e sport",
-        "url": "https://praticheflaiano.it/blog/ebit-lazio-welfare-2026-rimborsi-libri-tasse-universitarie-trasporti",
-        "date": "2026-11-13",
-        "summary": "EBIT Lazio rimborsi 2026: libri fino a 300 €, abbonamento bus 150-250 €, tasse universitarie 500 €. Chi può chiederli e scadenze. Ti aiutiamo a Roma.",
-        "category": "Bonus fiscali"
-    },
-    {
         "title": "C2 storico online nel Lazio: come richiederlo sul Portale Lazio Lavoro o al Centro per l'impiego",
         "url": "https://praticheflaiano.it/blog/c2-storico-lazio-come-richiederlo-online",
         "date": "2026-11-13",
@@ -77,10 +70,17 @@
         "category": "NASpI e Disoccupazione"
     },
     {
-        "title": "Nuovo bonus mamme 2026: fino a 720 euro, domanda INPS entro il 31 dicembre",
-        "url": "https://praticheflaiano.it/blog/nuovo-bonus-mamme-2026-domanda-inps-31-dicembre",
+        "title": "EBIT Lazio 2026: rimborsi per libri, tasse universitarie, trasporti e sport",
+        "url": "https://praticheflaiano.it/blog/ebit-lazio-welfare-2026-rimborsi-libri-tasse-universitarie-trasporti",
+        "date": "2026-11-13",
+        "summary": "EBIT Lazio rimborsi 2026: libri fino a 300 €, abbonamento bus 150-250 €, tasse universitarie 500 €. Chi può chiederli e scadenze. Ti aiutiamo a Roma.",
+        "category": "Bonus fiscali"
+    },
+    {
+        "title": "ISEE corrente: quando conviene se hai perso il lavoro o guadagni meno",
+        "url": "https://praticheflaiano.it/blog/isee-corrente-quando-conviene-roma",
         "date": "2026-11-10",
-        "summary": "Bonus mamme 2026: fino a 720 €, pagati a dicembre 2026 in unica soluzione (o da gennaio 2027). Domanda INPS entro il 31 dicembre. Ti aiutiamo a Roma.",
-        "category": "Assegno Unico"
+        "summary": "ISEE corrente: si chiede se hai perso il lavoro o il reddito è sceso di oltre il 25%. Quanto dura, documenti e quando conviene. Gratis al CAF a Roma Nord.",
+        "category": "ISEE e DSU"
     }
 ]
