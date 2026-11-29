@@ -1,0 +1,118 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { validaEntrata, filtraRisposta, costruisciMessaggi, togliPercentuali, leggiJson, elencoValido, CORTESIA, MAX_VOCI, type VoceElenco } from '../invalidita';
+
+const voce = (c: string, s = `nome ${c}`): VoceElenco => ({ c, t: `TESTO ${c}`, s, g: 0, gruppo: 'Apparato cardiocircolatorio', parole: ['infarto'] });
+const ELENCO = Array.from({ length: 120 }, (_, i) => voce(String(6000 + i)));
+const CODICI = new Set(ELENCO.map((v) => v.c));
+
+describe('invalidita — validaEntrata', () => {
+    it('accetta una conversazione corretta', () => {
+        const r = validaEntrata({ messaggi: [{ ruolo: 'utente', testo: 'ho avuto un infarto' }] });
+        expect(r.ok).toBe(true);
+    });
+    it('rifiuta entrata vuota o senza messaggi', () => {
+        expect(validaEntrata({}).ok).toBe(false);
+        expect(validaEntrata({ messaggi: [] }).ok).toBe(false);
+        expect(validaEntrata(null).ok).toBe(false);
+    });
+    it('rifiuta un testo oltre 600 caratteri', () => {
+        expect(validaEntrata({ messaggi: [{ ruolo: 'utente', testo: 'a'.repeat(601) }] }).ok).toBe(false);
+    });
+    it('rifiuta più di 6 messaggi della persona', () => {
+        const messaggi = Array.from({ length: 7 }, () => ({ ruolo: 'utente', testo: 'ciao' }));
+        expect(validaEntrata({ messaggi }).ok).toBe(false);
+    });
+    it("rifiuta se l'ultimo messaggio non è della persona", () => {
+        expect(validaEntrata({ messaggi: [{ ruolo: 'utente', testo: 'ciao' }, { ruolo: 'ai', testo: 'ciao' }] }).ok).toBe(false);
+    });
+});
+
+describe('invalidita — filtraRisposta', () => {
+    it('toglie i codici che non esistono e i doppioni', () => {
+        const r = filtraRisposta({ risposta: 'Ecco', domanda: '', voci: [{ codice: '6001', perche: 'a' }, { codice: '9999', perche: 'b' }, { codice: '6001', perche: 'c' }], fuori_tabella: false }, CODICI);
+        expect(r.voci.map((v) => v.codice)).toEqual(['6001']);
+    });
+    it(`tiene al massimo ${MAX_VOCI} voci`, () => {
+        const voci = ELENCO.slice(0, 12).map((v) => ({ codice: v.c, perche: '' }));
+        expect(filtraRisposta({ risposta: 'x', domanda: '', voci, fuori_tabella: false }, CODICI).voci).toHaveLength(MAX_VOCI);
+    });
+    it('con una risposta non valida restituisce il testo di cortesia e fuori_tabella', () => {
+        expect(filtraRisposta(null, CODICI)).toEqual({ risposta: CORTESIA, voci: [], fuori_tabella: true });
+        expect(filtraRisposta(leggiJson('non è json'), CODICI)).toEqual({ risposta: CORTESIA, voci: [], fuori_tabella: true });
+    });
+    it('toglie le frasi con percentuali', () => {
+        const r = filtraRisposta({ risposta: 'Ho trovato lo scompenso. Ti spetta il 75%.', domanda: '', voci: [{ codice: '6002', perche: 'vale il 46 per cento' }], fuori_tabella: false }, CODICI);
+        expect(r.risposta).toBe('Ho trovato lo scompenso.');
+        expect(r.voci[0].perche).toBe('');
+    });
+    it('omette la domanda vuota', () => {
+        expect(filtraRisposta({ risposta: 'ok', domanda: '  ', voci: [{ codice: '6003', perche: '' }], fuori_tabella: false }, CODICI)).not.toHaveProperty('domanda');
+    });
+});
+
+describe('invalidita — messaggi e utilità', () => {
+    it("mette l'elenco nel messaggio di sistema e il testo della persona tra i tag", () => {
+        const m = costruisciMessaggi(ELENCO.slice(0, 2), [{ ruolo: 'utente', testo: 'infarto' }, { ruolo: 'ai', testo: 'Quale classe?' }, { ruolo: 'utente', testo: 'seconda' }]);
+        expect(m[0].role).toBe('system');
+        expect(m[0].content).toContain('6000 | nome 6000 | TESTO 6000');
+        expect(m.slice(1).map((x) => x.role)).toEqual(['user', 'assistant', 'user']);
+        expect(m[1].content).toBe('<messaggio>infarto</messaggio>');
+    });
+    it('togliPercentuali lascia le frasi senza numeri percentuali', () => {
+        expect(togliPercentuali('Prima frase. Seconda 10%. Terza.')).toBe('Prima frase. Terza.');
+    });
+    it('leggiJson legge anche il JSON dentro un blocco di codice', () => {
+        expect(leggiJson('```json\n{"a":1}\n```')).toEqual({ a: 1 });
+    });
+    it('elencoValido vuole almeno 100 voci con i campi giusti', () => {
+        expect(elencoValido({ voci: ELENCO })).toHaveLength(120);
+        expect(elencoValido({ voci: ELENCO.slice(0, 10) })).toBeNull();
+        expect(elencoValido({})).toBeNull();
+    });
+});
+
+describe('trova-invalidita — handler', () => {
+    beforeEach(() => {
+        vi.resetModules();
+        vi.restoreAllMocks();
+    });
+
+    const risposta = () => {
+        const res = { statusCode: 0, body: undefined as unknown, headers: {} as Record<string, string> };
+        return Object.assign(res, {
+            status(c: number) { res.statusCode = c; return this; },
+            json(b: unknown) { res.body = b; return this; },
+            setHeader(k: string, v: string) { res.headers[k] = v; },
+        });
+    };
+
+    it('non scrive nei log il testo della persona e restituisce solo codici validi', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ voci: ELENCO }) })));
+        vi.doMock('../openrouter.js', () => ({
+            callOpenRouter: vi.fn(async () => ({
+                model: 'm',
+                choices: [{ message: { content: JSON.stringify({ risposta: 'Ecco', domanda: '', voci: [{ codice: '6001', perche: 'infarto' }, { codice: 'XXXX', perche: '' }], fuori_tabella: false }) } }],
+                usage: { total_tokens: 10, cost: 0.001 },
+            })),
+        }));
+        const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+        const { default: handler } = await import('../../trova-invalidita');
+        const res = risposta();
+        const segreto = 'testo-privato-della-persona';
+        await handler({ method: 'POST', headers: { origin: 'https://praticheflaiano.it', 'x-forwarded-for': '1.2.3.4' }, body: { messaggi: [{ ruolo: 'utente', testo: segreto }] } } as never, res as never);
+        expect(res.statusCode).toBe(200);
+        expect((res.body as { voci: { codice: string }[] }).voci.map((v) => v.codice)).toEqual(['6001']);
+        expect(log.mock.calls.flat().join(' ')).not.toContain(segreto);
+        vi.unstubAllGlobals();
+    });
+
+    it('rifiuta origini estranee e metodi diversi da POST', async () => {
+        const { default: handler } = await import('../../trova-invalidita');
+        const r1 = risposta();
+        await handler({ method: 'GET', headers: {} } as never, r1 as never);
+        expect(r1.statusCode).toBe(405);
+        const r2 = risposta();
+        await handler({ method: 'POST', headers: { origin: 'https://evil.example.com' }, body: {} } as never, r2 as never);
+        expect(r2.statusCode).toBe(403);
+    });
+});

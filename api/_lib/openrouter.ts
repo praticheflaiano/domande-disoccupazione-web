@@ -21,6 +21,8 @@ export interface OpenRouterRequest {
     temperature?: number;
     max_tokens?: number;
     plugins?: Array<{ id: string; pdf?: { engine: string } }>;
+    // Docs: https://openrouter.ai/docs/features/provider-routing ("deny" = solo fornitori che non conservano i dati).
+    provider?: { data_collection?: 'allow' | 'deny'; zdr?: boolean };
 }
 
 export interface OpenRouterResponse {
