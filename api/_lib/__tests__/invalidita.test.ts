@@ -45,6 +45,30 @@ describe('invalidita — filtraRisposta', () => {
         expect(r.risposta).toBe('Ho trovato lo scompenso.');
         expect(r.voci[0].perche).toBe('');
     });
+    it("ADHD senza danno cerebrale: toglie 2301-2303 e mette fuori_tabella", () => {
+        const dentro = new Set([...CODICI, '2301', '2302', '2303']);
+        const modello = { risposta: 'Ok', domanda: '', voci: [{ codice: '2301', perche: 'a' }, { codice: '2302', perche: 'b' }, { codice: '2303', perche: 'c' }, { codice: '6001', perche: 'd' }], fuori_tabella: false };
+        const r = filtraRisposta(modello, dentro, 'Mio figlio di 9 anni ha l\'ADHD');
+        expect(r.voci.map((v) => v.codice)).toEqual(['6001']);
+        expect(r.fuori_tabella).toBe(true);
+        const solo = filtraRisposta({ ...modello, voci: modello.voci.slice(0, 3) }, dentro, 'ha un deficit di attenzione e iperattività');
+        expect(solo.voci).toEqual([]);
+        expect(solo.fuori_tabella).toBe(true);
+    });
+    it('ADHD con danno cerebrale dichiarato: tiene 2301-2303', () => {
+        const dentro = new Set([...CODICI, '2301', '2302', '2303']);
+        const modello = { risposta: 'Ok', domanda: '', voci: [{ codice: '2301', perche: 'a' }], fuori_tabella: false };
+        for (const t of ['ADHD dopo un trauma cranico', 'ADHD e lesione cerebrale', 'iperattività da danno cerebrale', 'ADHD con encefalopatia']) {
+            const r = filtraRisposta(modello, dentro, t);
+            expect(r.voci.map((v) => v.codice)).toEqual(['2301']);
+            expect(r.fuori_tabella).toBe(false);
+        }
+    });
+    it('senza ADHD le voci 2301-2303 restano', () => {
+        const dentro = new Set([...CODICI, '2301']);
+        const r = filtraRisposta({ risposta: 'Ok', domanda: '', voci: [{ codice: '2301', perche: 'a' }], fuori_tabella: false }, dentro, 'ho avuto un ictus');
+        expect(r.voci.map((v) => v.codice)).toEqual(['2301']);
+    });
     it('omette la domanda vuota', () => {
         expect(filtraRisposta({ risposta: 'ok', domanda: '  ', voci: [{ codice: '6003', perche: '' }], fuori_tabella: false }, CODICI)).not.toHaveProperty('domanda');
     });
@@ -60,6 +84,12 @@ describe('invalidita — messaggi e utilità', () => {
     });
     it('le istruzioni indicano le voci generali dei tumori', () => {
         expect(ISTRUZIONI).toContain('9322, 9323 e 9325');
+    });
+    it("le istruzioni dicono che ADHD e simili non hanno una voce e vietano 2301-2303 senza danno cerebrale", () => {
+        expect(ISTRUZIONI).toMatch(/\n11\. ADHD \(deficit di attenzione e iperattività\)/);
+        expect(ISTRUZIONI).toContain('fibromialgia, endometriosi e long covid');
+        expect(ISTRUZIONI).toContain('2301, 2302, 2303');
+        expect(ISTRUZIONI).toContain('per i minori la commissione guarda');
     });
     it('togliPercentuali lascia le frasi senza numeri percentuali', () => {
         expect(togliPercentuali('Prima frase. Seconda 10%. Terza.')).toBe('Prima frase. Terza.');
