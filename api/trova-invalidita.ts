@@ -45,7 +45,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             max_tokens: 1200,
             provider: { data_collection: 'deny' },
         });
-        const risposta = filtraRisposta(leggiJson(data.choices?.[0]?.message?.content ?? ''), codici);
+        const risposta = filtraRisposta(leggiJson(data.choices?.[0]?.message?.content ?? ''), codici, entrata.messaggi.filter((m) => m.ruolo === 'utente').map((m) => m.testo).join(' '));
         const { total_tokens, cost } = data.usage ?? {};
         console.log(`invalidita ok model=${data.model} messaggi=${entrata.messaggi.length} voci=${risposta.voci.length} tokens=${total_tokens} cost=$${cost?.toFixed(4) ?? '?'}`);
         res.setHeader('Cache-Control', 'no-store');
