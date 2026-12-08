@@ -42,6 +42,11 @@
       "permanent": true
     },
     {
+      "source": "/dis-coll",
+      "destination": "https://praticheflaiano.it/naspi/dis-coll",
+      "permanent": true
+    },
+    {
       "source": "/guida/presentare-domanda",
       "destination": "https://praticheflaiano.it/naspi/domanda",
       "permanent": true
