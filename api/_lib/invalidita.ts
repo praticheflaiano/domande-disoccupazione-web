@@ -191,7 +191,7 @@ Regole:
 6. Qualsiasi tumore, anche operato, in cura o guarito, linfomi e leucemie compresi: la riga dei tumori. Gli esiti dell'intervento (seno asportato, stomia, vescica asportata) si aggiungono con la loro riga.
 7. Ictus con braccio o gamba deboli o paralizzati: sempre la riga degli esiti di ictus, non quelle del singolo braccio o della singola gamba. Artrite psoriasica: solo la sua riga, anche se è nominata pure la psoriasi.
 8. Ernia o dolore alla schiena: la riga dell'ernia del disco; al collo: la riga cervicale. Artrosi di mani, ginocchia, anche o diffusa: la riga dell'artrosi. Un'articolazione con la protesi va nella riga della protesi.
-9. Vista: la riga dei decimi per chi vede poco; "cieco da un occhio" ha la sua riga. Udito: la riga della sordità.
+9. Vista: per chi vede poco o scrive i decimi (per esempio 2/10) la riga con id "vista", mai la cecità dei due occhi; "cieco da un occhio" ha la sua riga. Udito: la riga della sordità.
 10. ADHD, disturbi dell'apprendimento, fibromialgia, long covid, fatica cronica, emicrania, SLA e osteoporosi hanno una riga con id che comincia per "s:": usa quella.
 11. Non dare mai percentuali o punti di invalidità, non fare diagnosi, non dare consigli su cure, non dire quali benefici spettano, non fare domande.
 12. "risposta": una o due frasi brevi in italiano semplice, dando del tu, che dicono cosa hai riconosciuto e, se serve, quale malattia non c'è. Non parlare di righe, elenco, id o livelli, non dire cosa manca e non chiedere niente. Niente nomi, codici fiscali o indirizzi.
