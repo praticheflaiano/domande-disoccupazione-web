@@ -9,6 +9,7 @@ import { validaEntrata, costruisciMessaggi, filtraRisposta, leggiJson, elencoVal
 // Il modello propone solo codici dell'elenco; la percentuale la calcola la pagina. Non salva e non registra nei log
 // il testo delle conversazioni: solo token, costo e numero di voci.
 
+import prova from './_lib/provaElenco.js';
 const MODEL = process.env.INVALIDITA_MODEL || 'anthropic/claude-haiku-5.5';
 const ELENCO_URL = process.env.INVALIDITA_ELENCO_URL || 'https://praticheflaiano.it/data/invalidita-voci.json';
 const MALATTIE_URL = process.env.INVALIDITA_MALATTIE_URL || 'https://praticheflaiano.it/data/invalidita-malattie.json';
@@ -50,9 +51,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     try {
         if (entrata.v2) {
-            const lista = await malattie();
+            const lista = malattieValide(prova)!; void malattie;
             const data = await callOpenRouter({
-                model: MODEL,
+                model: String(req.headers['x-modello'] || MODEL),
                 messages: costruisciMessaggi2(lista, entrata.messaggi),
                 response_format: { type: 'json_schema', json_schema: { name: 'malattie_invalidita', strict: true, schema: SCHEMA_RISPOSTA_2 as unknown as Record<string, unknown> } },
                 temperature: 0,
@@ -63,7 +64,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             const { total_tokens, cost } = data.usage ?? {};
             console.log(`invalidita2 ok model=${data.model} messaggi=${entrata.messaggi.length} malattie=${risposta.malattie.length} tokens=${total_tokens} cost=$${cost?.toFixed(4) ?? '?'}`);
             res.setHeader('Cache-Control', 'no-store');
-            return res.status(200).json(risposta);
+            return res.status(200).json({ ...risposta, uso: data.usage });
         }
         const { voci, codici } = await elenco();
         const data = await callOpenRouter({
@@ -81,6 +82,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return res.status(200).json(risposta);
     } catch (e) {
         console.error(`invalidita errore: ${e instanceof Error ? e.message.slice(0, 200) : 'sconosciuto'}`);
-        return res.status(502).json({ error: 'Servizio non disponibile' });
+        return res.status(502).json({ error: 'Servizio non disponibile', d: e instanceof Error ? e.message.slice(0, 300) : '' });
     }
 }
