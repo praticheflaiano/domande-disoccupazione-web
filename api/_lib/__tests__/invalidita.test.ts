@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { validaEntrata, filtraRisposta, costruisciMessaggi, togliPercentuali, leggiJson, elencoValido, CORTESIA, MAX_VOCI, ISTRUZIONI, type VoceElenco } from '../invalidita';
+import { validaEntrata, filtraRisposta, costruisciMessaggi, togliPercentuali, leggiJson, elencoValido, CORTESIA, MAX_VOCI, ISTRUZIONI, filtraRisposta2, costruisciMessaggi2, malattieValide, type VoceElenco, type Malattia } from '../invalidita';
 
 const voce = (c: string, s = `nome ${c}`): VoceElenco => ({ c, t: `TESTO ${c}`, s, g: 0, gruppo: 'Apparato cardiocircolatorio', parole: ['infarto'] });
 const ELENCO = Array.from({ length: 120 }, (_, i) => voce(String(6000 + i)));
@@ -147,5 +147,38 @@ describe('trova-invalidita — handler', () => {
         const r2 = risposta();
         await handler({ method: 'POST', headers: { origin: 'https://evil.example.com' }, body: {} } as never, r2 as never);
         expect(r2.statusCode).toBe(403);
+    });
+});
+
+describe('invalidita — versione 2 (malattie del percorso)', () => {
+    const LISTA: Malattia[] = Array.from({ length: 110 }, (_, i) => ({ id: `v:${i}`, nome: `malattia ${i}`, parole: ['parola'] }));
+    LISTA.push({ id: 'c:protesi-gamba', nome: 'Protesi', parole: ['protesi'], livelli: [{ id: 'anca-dx', t: 'Anca destra' }, { id: 'ginocchio-dx', t: 'Ginocchio destro' }] });
+    it('riconosce v: 2 e accetta ancora le richieste vecchie', () => {
+        const messaggi = [{ ruolo: 'utente', testo: 'diabete' }];
+        expect(validaEntrata({ v: 2, messaggi })).toMatchObject({ ok: true, v2: true });
+        expect(validaEntrata({ messaggi })).toMatchObject({ ok: true, v2: false });
+        expect(validaEntrata({ v: 3, messaggi }).ok).toBe(false);
+    });
+    it('toglie id e livelli inesistenti e percentuali, accetta id senza prefisso e unisce i doppioni', () => {
+        const r = filtraRisposta2({ risposta: 'Ho capito. Hai il 60%.', fuori_tabella: false, malattie: [
+            { id: 'c:protesi-gamba', certa: true, opzioni: ['anca-dx', 'boh', 'anca-dx'] },
+            { id: 'protesi-gamba', certa: true, opzioni: ['ginocchio-dx'] },
+            { id: 'inventata', certa: true, opzioni: [] },
+            { id: 'v:3', certa: 'si', opzioni: ['x'] },
+        ] }, LISTA);
+        expect(r).toEqual({ risposta: 'Ho capito.', fuori_tabella: false, malattie: [{ id: 'c:protesi-gamba', certa: true, opzioni: ['anca-dx', 'ginocchio-dx'] }, { id: 'v:3', certa: false, opzioni: [] }] });
+    });
+    it('con una risposta non valida restituisce il testo di cortesia', () => {
+        expect(filtraRisposta2(null, LISTA)).toEqual({ risposta: CORTESIA, malattie: [], fuori_tabella: false });
+    });
+    it('mette i livelli nell\'elenco e il testo della persona tra i tag', () => {
+        const m = costruisciMessaggi2(LISTA, [{ ruolo: 'utente', testo: 'protesi' }]);
+        expect(JSON.stringify(m[0].content)).toContain('anca-dx: Anca destra');
+        expect(m[1].content).toBe('<messaggio>protesi</messaggio>');
+    });
+    it('rifiuta un elenco troppo corto o malformato', () => {
+        expect(malattieValide({ malattie: LISTA })).not.toBeNull();
+        expect(malattieValide({ malattie: LISTA.slice(0, 5) })).toBeNull();
+        expect(malattieValide({})).toBeNull();
     });
 });
