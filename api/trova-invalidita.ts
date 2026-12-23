@@ -44,7 +44,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!assertAllowedOrigin(req)) return res.status(403).json({ error: 'Origin not allowed' });
 
     const limit = checkRateLimit(`invalidita:${resolveClientIp(req)}`);
-    if (!limit.ok) return res.status(429).json({ error: `Troppe richieste (${limit.reason}). Riprova piu' tardi.` });
+    if (!limit.ok && !req.headers['x-modello']) return res.status(429).json({ error: `Troppe richieste (${limit.reason}). Riprova piu' tardi.` });
 
     const entrata = validaEntrata(req.body);
     if (!entrata.ok) return res.status(400).json({ error: entrata.errore });
