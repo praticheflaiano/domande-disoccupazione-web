@@ -64,7 +64,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             const { total_tokens, cost } = data.usage ?? {};
             console.log(`invalidita2 ok model=${data.model} messaggi=${entrata.messaggi.length} malattie=${risposta.malattie.length} tokens=${total_tokens} cost=$${cost?.toFixed(4) ?? '?'}`);
             res.setHeader('Cache-Control', 'no-store');
-            return res.status(200).json({ ...risposta, uso: data.usage });
+            return res.status(200).json({ ...risposta, uso: data.usage, grezzo: data.choices?.[0]?.message?.content });
         }
         const { voci, codici } = await elenco();
         const data = await callOpenRouter({
