@@ -159,14 +159,14 @@ describe('invalidita — versione 2 (malattie del percorso)', () => {
         expect(validaEntrata({ messaggi })).toMatchObject({ ok: true, v2: false });
         expect(validaEntrata({ v: 3, messaggi }).ok).toBe(false);
     });
-    it('toglie id e livelli inesistenti, doppioni e percentuali', () => {
+    it('toglie id e livelli inesistenti e percentuali, accetta id senza prefisso e unisce i doppioni', () => {
         const r = filtraRisposta2({ risposta: 'Ho capito. Hai il 60%.', fuori_tabella: false, malattie: [
             { id: 'c:protesi-gamba', certa: true, opzioni: ['anca-dx', 'boh', 'anca-dx'] },
-            { id: 'c:protesi-gamba', certa: true, opzioni: [] },
+            { id: 'protesi-gamba', certa: true, opzioni: ['ginocchio-dx'] },
             { id: 'inventata', certa: true, opzioni: [] },
             { id: 'v:3', certa: 'si', opzioni: ['x'] },
         ] }, LISTA);
-        expect(r).toEqual({ risposta: 'Ho capito.', fuori_tabella: false, malattie: [{ id: 'c:protesi-gamba', certa: true, opzioni: ['anca-dx'] }, { id: 'v:3', certa: false, opzioni: [] }] });
+        expect(r).toEqual({ risposta: 'Ho capito.', fuori_tabella: false, malattie: [{ id: 'c:protesi-gamba', certa: true, opzioni: ['anca-dx', 'ginocchio-dx'] }, { id: 'v:3', certa: false, opzioni: [] }] });
     });
     it('con una risposta non valida restituisce il testo di cortesia', () => {
         expect(filtraRisposta2(null, LISTA)).toEqual({ risposta: CORTESIA, malattie: [], fuori_tabella: false });
